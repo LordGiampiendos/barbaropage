@@ -52,6 +52,17 @@ function Header() {
                     <p>Desktop - Mobile - Embedded</p>
                     </Carousel.Caption>
                 </Carousel.Item>
+                <Carousel.Item>
+                    <img
+                    className="d-block w-100"
+                    src="rpa.jpg"
+                    alt="Quarta immagine"
+                    />
+                    <Carousel.Caption className='bl'>
+                    <h3>Robotic Process Automation</h3>
+                    <p>UiPath - Blue Prism - Power Automate</p>
+                    </Carousel.Caption>
+                </Carousel.Item>
             </Carousel>
         </div>
     );
