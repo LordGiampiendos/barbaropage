@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react'
-import { Container, Row, Col, Card, ListGroup, Carousel } from 'react-bootstrap';
+import { Container, Row, Col, Card, ListGroup, Carousel, Badge } from 'react-bootstrap';
 import { useAuth } from '../pages/context/AuthContext';
 
 function Home() {
@@ -23,12 +23,113 @@ function Home() {
                 ref={iframeRef}
                 src={demoUrl}
                 width="100%"
-                height="250px"
+                height="1000px"
                 title="Corporation"
                 style={{ border: '1px solid #ddd', borderRadius: '8px' }}
             />
         );
     }
+
+    const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+
+    const formattaDurata = (inizio, fine) => {
+        const f = fine ?? new Date();
+        const tot = (f.getFullYear() - inizio.getFullYear()) * 12 + f.getMonth() - inizio.getMonth() + 1;
+        const anni = Math.floor(tot / 12);
+        const mesi = tot % 12;
+        const parti = [];
+        if (anni) parti.push(`${anni} ${anni === 1 ? "anno" : "anni"}`);
+        if (mesi) parti.push(`${mesi} ${mesi === 1 ? "mese" : "mesi"}`);
+        return parti.join(" e ");
+    };
+
+    const formattaPeriodo = (inizio, fine) =>
+        `${MESI[inizio.getMonth()]} ${inizio.getFullYear()} - ` +
+        (fine ? `${MESI[fine.getMonth()]} ${fine.getFullYear()}` : "Presente") +
+        ` · ${formattaDurata(inizio, fine)}`;
+
+
+    const Competenze = ({ lista }) => (
+        <div className="d-flex flex-wrap gap-2 mt-2">
+            {lista.map((c) => (
+                <Badge key={c} bg="light" text="dark" className="border fw-normal">
+                    {c}
+                </Badge>
+            ))}
+        </div>
+    );
+
+    const esperienze = [
+        {
+            azienda: "Lipari Consulting",
+            luogo: "Palermo, Sicilia, Italia · Ibrido",
+            inizio: new Date(2025, 6),
+            fine: null,
+            descrizione:
+                "Attività di analisi, implementazione e ottimizzazione di soluzioni tecnologiche per aziende di diverse dimensioni e settori.",
+            ruoli: [
+                {
+                    titolo: "Tech Consulting",
+                    tipo: "Tempo pieno",
+                    inizio: new Date(2026, 3),
+                    fine: null,
+                    competenze: ["Robotic Process Automation (RPA)", "UiPath"],
+                },
+                {
+                    titolo: "Tech Junior Consulting",
+                    tipo: "Tempo pieno",
+                    inizio: new Date(2025, 8),
+                    fine: new Date(2026, 3),
+                    competenze: ["UiPath", "Lingua inglese"],
+                },
+                {
+                    titolo: "Tech Junior Consulting",
+                    tipo: "Stage",
+                    inizio: new Date(2025, 6),
+                    fine: new Date(2025, 7),
+                    competenze: ["Progettazione software", "UiPath"],
+                },
+            ],
+        },
+        {
+            azienda: "BPER Banca",
+            titolo: "Collaboratore esterno",
+            tipo: "Part-time",
+            luogo: "Da remoto",
+            inizio: new Date(2026, 0),
+            fine: null,
+            competenze: ["UiPath", "Robotic Process Automation (RPA)"],
+        },
+        {
+            azienda: "Sprint Reply IT",
+            titolo: "Collaboratore esterno",
+            tipo: "Tempo pieno",
+            luogo: "Da remoto",
+            inizio: new Date(2025, 8),
+            fine: null,
+            competenze: ["UiPath", "Lingua inglese"],
+        },
+        {
+            azienda: "UniCredit",
+            titolo: "Collaboratore esterno",
+            tipo: "Tempo pieno",
+            luogo: "Da remoto",
+            inizio: new Date(2025, 8),
+            fine: null,
+            competenze: ["UiPath", "Robotic Process Automation (RPA)"],
+        },
+        {
+            azienda: "Università degli Studi di Palermo",
+            titolo: "Tutor per studenti diversamente abili e neurodiversi",
+            tipo: "A contratto",
+            luogo: "Palermo, Sicilia, Italia · In sede",
+            inizio: new Date(2024, 0),
+            fine: new Date(2025, 1),
+            descrizione:
+                "Attività di supporto personalizzato per studenti con bisogni educativi speciali, contribuendo alla piena inclusione accademica.",
+            competenze: ["Comunicazione", "Lingua inglese"],
+        },
+    ];
 
     return (
         <Container className="mt-5">
@@ -185,28 +286,60 @@ function Home() {
                     </Card>
                     <Card className="mb-4 shadow-lg">
                         <Card.Body>
-                            <Card.Title className="fw-semibold mb-4">
-                                Esperienze Lavorative
-                            </Card.Title>
+                            <Card.Title className="fw-semibold mb-3">Esperienze Lavorative</Card.Title>
                             <ListGroup variant="flush">
-                                <ListGroup.Item className="py-3 border-0 shadow-sm rounded-3 mb-3">
-                                    <div className="d-flex justify-content-between align-items-center">
-                                        <h5 className="text-dark"><strong>Ruolo:</strong> Tech Consulting</h5>
-                                        <span className="badge bg-secondary">Lipari Consulting</span>
-                                    </div>
-                                    <p className="mt-2 text-muted">
-                                        <strong>Descrizione:</strong> Attività di analisi, implementazione e ottimizzazione di soluzioni tecnologiche per aziende di diverse dimensioni e settori.
-                                    </p>
-                                </ListGroup.Item>
-                                <ListGroup.Item className="py-3 border-0 shadow-sm rounded-3 mb-3">
-                                    <div className="d-flex justify-content-between align-items-center">
-                                        <h5 className="text-dark"><strong>Ruolo:</strong> Tutor per studenti diversamente abili e neurodiversi</h5>
-                                        <span className="badge bg-secondary">Università degli Studi di Palermo</span>
-                                    </div>
-                                    <p className="mt-2 text-muted">
-                                        <strong>Descrizione:</strong> Attività di supporto personalizzato per studenti con bisogni educativi speciali, contribuendo alla piena inclusione accademica.
-                                    </p>
-                                </ListGroup.Item>
+                                {esperienze.map((exp) => (
+                                    <ListGroup.Item
+                                        key={`${exp.azienda}-${exp.inizio.getTime()}`}
+                                        className="p-4 border-0 shadow-sm rounded-3 mb-4"
+                                    >
+                                        <div className="d-flex justify-content-between align-items-center gap-3 mb-2">
+                                            <h5 className="text-dark mb-0">
+                                                {exp.ruoli ? (
+                                                    exp.azienda
+                                                ) : (
+                                                    <>
+                                                        <strong>Ruolo:</strong> {exp.titolo}
+                                                    </>
+                                                )}
+                                            </h5>
+                                            <div className="d-flex gap-2 align-items-center">
+                                                {!exp.fine && <Badge bg="success">Presente</Badge>}
+                                                {!exp.ruoli && <Badge bg="secondary">{exp.azienda}</Badge>}
+                                            </div>
+                                        </div>
+
+                                        <p className="mb-0 text-muted small lh-lg">
+                                            {exp.ruoli
+                                                ? `${formattaDurata(exp.inizio, exp.fine)} · ${exp.luogo}`
+                                                : `${exp.tipo} · ${formattaPeriodo(exp.inizio, exp.fine)} · ${exp.luogo}`}
+                                        </p>
+
+                                        {exp.descrizione && (
+                                            <p className="mt-3 mb-0 text-muted lh-base">
+                                                <strong>Descrizione:</strong> {exp.descrizione}
+                                            </p>
+                                        )}
+
+                                        {exp.ruoli && (
+                                            <div className="mt-4 ps-4 border-start border-2">
+                                                {exp.ruoli.map((r) => (
+                                                    <div key={`${r.titolo}-${r.inizio.getTime()}`} className="mb-4">
+                                                        <div className="fw-semibold text-dark mb-1">
+                                                            <strong>Ruolo:</strong> {r.titolo}
+                                                        </div>
+                                                        <div className="text-muted small">
+                                                            {r.tipo} · {formattaPeriodo(r.inizio, r.fine)}
+                                                        </div>
+                                                        <Competenze lista={r.competenze} />
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+
+                                        {exp.competenze && <Competenze lista={exp.competenze} />}
+                                    </ListGroup.Item>
+                                ))}
                             </ListGroup>
                         </Card.Body>
                     </Card>
@@ -294,9 +427,4 @@ function Home() {
     );
 }
 
-
 export default Home;
-
-
-
-
