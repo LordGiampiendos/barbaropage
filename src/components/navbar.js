@@ -95,7 +95,7 @@ function NavBar() {
                                     )}
                                 </div>
                             ) : (
-                                <div className="d-flex align-items-center ms-auto">
+                                <div className="d-flex align-items-center ms-auto mx-3 my-3">
                                     <div
                                         ref={iconRef}
                                         style={{
