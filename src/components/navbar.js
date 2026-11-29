@@ -45,7 +45,7 @@ function NavBar() {
                     {show && (
                         <>
                             {user ? (
-                                <div className="d-flex align-items-center ms-auto">
+                                <div className="d-flex align-items-center ms-auto mx-5 my-3">
                                     {user.image ? (
                                         <div ref={iconRef} onClick={onDropdownToggle}>
                                             <Image
@@ -95,7 +95,7 @@ function NavBar() {
                                     )}
                                 </div>
                             ) : (
-                                <div className="d-flex align-items-center ms-auto mx-3 my-3">
+                                <div className="d-flex align-items-center ms-auto mx-5 my-3">
                                     <div
                                         ref={iconRef}
                                         style={{
