@@ -42,11 +42,10 @@ function NavBar() {
         <>
             <Navbar className="navbar-overlay">
                 <Container>
-                    <Navbar.Brand data-text="Giampiero Barbaro" className="title" as={Link} to="/">Giampiero Barbaro</Navbar.Brand>
                     {show && (
                         <>
                             {user ? (
-                                <div className="d-flex align-items-center">
+                                <div className="d-flex align-items-center ms-auto">
                                     {user.image ? (
                                         <div ref={iconRef} onClick={onDropdownToggle}>
                                             <Image
@@ -88,6 +87,7 @@ function NavBar() {
                                             }}
                                         >
                                             <Dropdown.Menu className='tr' show align="end">
+                                                <Dropdown.Item as={Link} to="/" onClick={handleMenuItemClick}>Home</Dropdown.Item>
                                                 <Dropdown.Item as={Link} to="/profile" onClick={handleMenuItemClick}>Profilo</Dropdown.Item>
                                                 <Dropdown.Item as={Link} to="/logout" onClick={handleMenuItemClick}>Disconnettiti</Dropdown.Item>
                                             </Dropdown.Menu>
@@ -95,7 +95,7 @@ function NavBar() {
                                     )}
                                 </div>
                             ) : (
-                                <div className="d-flex align-items-center">
+                                <div className="d-flex align-items-center ms-auto">
                                     <div
                                         ref={iconRef}
                                         style={{
@@ -127,6 +127,7 @@ function NavBar() {
                                             }}
                                         >
                                             <Dropdown.Menu className='tr' show align="end">
+                                                <Dropdown.Item as={Link} to="/" onClick={handleMenuItemClick}>Home</Dropdown.Item>
                                                 <Dropdown.Item as={Link} to="/login" onClick={handleMenuItemClick}>Accedi</Dropdown.Item>
                                                 <Dropdown.Item as={Link} to="/registration" onClick={handleMenuItemClick}>Registrati</Dropdown.Item>
                                             </Dropdown.Menu>
