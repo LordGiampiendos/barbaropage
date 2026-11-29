@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react'
 import { Container, Row, Col, Card, ListGroup, Carousel, Badge } from 'react-bootstrap';
 import { useAuth } from '../pages/context/AuthContext';
+import "flag-icons/css/flag-icons.min.css";
 
 function Home() {
     const { user } = useAuth();
@@ -29,6 +30,14 @@ function Home() {
             />
         );
     }
+
+    const lingue = [
+        { nome: "Inglese", paese: "gb", livello: "C1" },
+        { nome: "Francese", paese: "fr", livello: "A2" },
+        { nome: "Spagnolo", paese: "es", livello: "B1" },
+        { nome: "Tedesco", paese: "de", livello: "A1" },
+        { nome: "Cinese", paese: "cn", livello: "Livello base" },
+    ];
 
     const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
 
@@ -226,26 +235,17 @@ function Home() {
                         </Card.Body>
                     </Card>
                     <Card className="mb-4 shadow-lg">
-                        <Card.Body>
-                            <Card.Title className="fw-semibold mb-3">
-                                Le Mie Lingue
-                            </Card.Title>
+                        <Card.Body className="text-center">
+                            <Card.Title className="fw-semibold mb-3">Le Mie Lingue</Card.Title>
                             <ListGroup variant="flush">
-                                <ListGroup.Item>
-                                    <i className="bi bi-flag text-muted me-2" /> 🇬🇧 Inglese – <strong>C1</strong>
-                                </ListGroup.Item>
-                                <ListGroup.Item>
-                                    <i className="bi bi-flag text-muted me-2" /> 🇫🇷 Francese – <strong>A2</strong>
-                                </ListGroup.Item>
-                                <ListGroup.Item>
-                                    <i className="bi bi-flag text-muted me-2" /> 🇪🇸 Spagnolo – <strong>B1</strong>
-                                </ListGroup.Item>
-                                <ListGroup.Item>
-                                    <i className="bi bi-flag text-muted me-2" /> 🇩🇪 Tedesco – <strong>A1</strong>
-                                </ListGroup.Item>
-                                <ListGroup.Item>
-                                    <i className="bi bi-flag text-muted me-2" /> 🇨🇳 Cinese – <strong>Livello base</strong>
-                                </ListGroup.Item>
+                                {lingue.map((l) => (
+                                    <ListGroup.Item key={l.nome} className="py-3 align-items-center ">
+                                        <span className={`fi fi-${l.paese} me-3 fs-5`} aria-hidden="true" />
+                                        <span>
+                                            {l.nome} – <strong>{l.livello}</strong>
+                                        </span>
+                                    </ListGroup.Item>
+                                ))}
                             </ListGroup>
                         </Card.Body>
                     </Card>
