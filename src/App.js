@@ -1,6 +1,6 @@
 import './App.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import {Route, Routes, useNavigate, useLocation} from "react-router-dom";
+import { Route, Routes, useNavigate, useLocation } from "react-router-dom";
 import Header from './components/header';
 import Footer from './components/footer';
 import Home from './pages/home';
@@ -18,9 +18,8 @@ import ResetPassword from './pages/reset-password';
 import InsertPassword from './pages/insert-password';
 import Registration from './pages/registration';
 import PageNotFound from './components/error';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAuth } from './pages/context/AuthContext';
-import { useCallback } from 'react';
 import axios from 'axios';
 import CookieConsent from './components/CookieConsent';
 
@@ -29,7 +28,7 @@ function App() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    useCallback(() => {
+    useEffect(() => {
         axios.post('https://serverbarbaropersonal.pagekite.me/session/get-session-data', user, {
             headers: {
                 'WebRequest': true,
@@ -38,17 +37,30 @@ function App() {
         })
             .then(response => {
                 login(response.data);
-                if (location.pathname === '/login' && location.pathname === '/registration' && location.pathname === '/recovery-password' && location.pathname === '/reset-password' && location.pathname === '/verifie-email') {
+                if (
+                    location.pathname === '/login' ||
+                    location.pathname === '/registration' ||
+                    location.pathname === '/recovery-password' ||
+                    location.pathname === '/reset-password' ||
+                    location.pathname === '/verifie-email'
+                ) {
                     navigate('/');
                 }
             })
-            .catch(error => {
+            .catch(() => {
                 logout();
-                if (location.pathname !== '/' && location.pathname !== '/login' && location.pathname !== '/registration' && location.pathname !== '/recovery-password' && location.pathname !== '/reset-password' && location.pathname !== '/verifie-email') {
+                if (
+                    location.pathname !== '/' &&
+                    location.pathname !== '/login' &&
+                    location.pathname !== '/registration' &&
+                    location.pathname !== '/recovery-password' &&
+                    location.pathname !== '/reset-password' &&
+                    location.pathname !== '/verifie-email'
+                ) {
                     navigate('/login');
                 }
-            })
-    }, [location.pathname, login, logout, navigate, user]);
+            });
+    }, [location.pathname]);
 
     return (
         <div className="App">
