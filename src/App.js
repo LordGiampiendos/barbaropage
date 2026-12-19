@@ -49,6 +49,7 @@ function App() {
                 if (
                     location.pathname !== '/' &&
                     location.pathname !== '/login' &&
+                    location.pathname !== '/OTP' &&
                     location.pathname !== '/registration' &&
                     location.pathname !== '/recovery-password' &&
                     location.pathname !== '/reset-password' &&
