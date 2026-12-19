@@ -57,6 +57,7 @@ function App() {
                     navigate('/login');
                 }
             });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [location.pathname]);
 
     return (
