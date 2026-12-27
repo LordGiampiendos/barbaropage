@@ -25,8 +25,8 @@ const AREE = [
 ];
 
 const NUMERI = [
-  ['5', 'Siti Web Creati'],
-  ['2', 'App Create'],
+  ['7', 'Siti Web Creati'],
+  ['4', 'App Create'],
   ['5', 'Computer Assemblati'],
 ];
 
