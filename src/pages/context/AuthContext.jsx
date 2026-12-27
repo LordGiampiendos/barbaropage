@@ -1,41 +1,43 @@
 import React, { createContext, useState, useContext } from 'react';
-import axios from 'axios';
+import api from '../../api';
 
 const AuthContext = createContext();
 
+function readUser() {
+  try {
+    return JSON.parse(localStorage.getItem('user')) || null;
+  } catch {
+    return null;
+  }
+}
+
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(JSON.parse(localStorage.getItem('user')) || null);
+  const [user, setUser] = useState(readUser);
   const [email, setEmail] = useState('');
 
   const login = (userData) => {
     setUser(userData);
-    localStorage.removeItem('user');
-    localStorage.setItem('user', JSON.stringify(userData));
+    try { localStorage.setItem('user', JSON.stringify(userData)); } catch { /* storage non disponibile */ }
   };
 
-  const loginT = (email) => {
-    setEmail(email);
+  // email in attesa del codice MFA
+  const loginT = (value) => setEmail(value);
+
+  /** Pulisce i dati locali senza chiamare il server (sessione già chiusa o account eliminato). */
+  const clear = () => {
+    setUser(null);
+    try { localStorage.removeItem('user'); } catch { /* storage non disponibile */ }
   };
 
-  const logout = () => {
-    axios.post('https://serverbarbaropersonal.pagekite.me/session/logout', 0, {withCredentials: true})
-      .catch(error => {
-        console.error('Errore durante il logout:', error);
-      })
-      .finally(() => {
-        // pulisci la sessione locale comunque, anche se la chiamata fallisce
-        setUser(null);
-        localStorage.removeItem('user');
-      });
-  };
+  const logout = () => api.post('/session/logout', 0)
+    .catch(() => { /* la sessione può essere già scaduta */ })
+    .finally(clear);
 
   return (
-    <AuthContext.Provider value={{ user, email, login, logout, loginT }}>
+    <AuthContext.Provider value={{ user, email, login, logout, loginT, clear }}>
       {children}
     </AuthContext.Provider>
   );
 };
 
-export const useAuth = () => {
-  return useContext(AuthContext);
-};
+export const useAuth = () => useContext(AuthContext);

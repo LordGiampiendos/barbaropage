@@ -1,297 +1,164 @@
-import React, { useState, useEffect } from 'react';
-import { Container, Row, Col, Card, Button, Modal, Alert, Form, Spinner, InputGroup } from 'react-bootstrap';
-import axios from 'axios';
+import React, { useEffect, useState } from 'react';
+import { Badge, Button, Col, Container, Form, Modal, Row, Spinner } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import { QRCodeCanvas } from 'qrcode.react';
-import { useAuth } from '../pages/context/AuthContext';
+import { QRCodeSVG } from 'qrcode.react';
+import { FiCheck, FiCopy, FiKey, FiShield, FiSmartphone } from 'react-icons/fi';
+import { useAuth } from './context/AuthContext';
+import api, { errorMessage } from '../api';
+import { ErrorAlert, Loading, usePageTitle } from '../components/ui';
+import { t } from '../i18n';
 
 function SecurityPage() {
-    const navigate = useNavigate();
-    const [isLoading, setIsLoading] = useState(false);
-    const [isPassword, setIsPassword] = useState(false);
-    const [copied, setCopied] = useState(false);
-    const [isMFA, setIsMFA] = useState(false);
-    const [qrUrl, setQrUrl] = useState('');
-    const [secret, setSecret] = useState('');
-    const [error, setError] = useState(null);
-    const { user, login } = useAuth();
-    const [mfaCode, setMfaCode] = useState('');
-    const [showModal1, setShowModal1] = useState(false);
-    const [showModal2, setShowModal2] = useState(false);
-    const [loading, setLoading] = useState(true);
+  usePageTitle(t("Sicurezza"));
+  const navigate = useNavigate();
+  const { user, login } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [isMFA, setIsMFA] = useState(false);
+  const [setup, setSetup] = useState(null);
+  const [mfaCode, setMfaCode] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [confirmOff, setConfirmOff] = useState(false);
 
-    useEffect(() => {
-        if (user.email) {
-            axios.post('https://serverbarbaropersonal.pagekite.me/users/edit-email-google', 0, { withCredentials: true })
-                .then(response => {
-                    setIsPassword(true);
-                })
-                .catch(error => {
-                    setIsPassword(false);
-                });
+  useEffect(() => {
+    if (!user?.email) return;
+    api.post('/users/MFA', 0)
+      .then(() => setIsMFA(true))
+      .catch(() => setIsMFA(false))
+      .finally(() => setLoading(false));
+  }, [user?.email]);
 
-            axios.post('https://serverbarbaropersonal.pagekite.me/users/MFA', 0, { withCredentials: true })
-                .then(response => {
-                    setIsMFA(true);
-                })
-                .catch(error => {
-                    setIsMFA(false);
-                })
-                .finally(() => {
-                    setLoading(false);
-                });
-        }
-    }, [user]);
+  if (!user || loading) return <Loading />;
+  const hasPassword = user.hasPassword !== false;
 
-    const generateQRCode = () => {
-        axios.get("https://serverbarbaropersonal.pagekite.me/mfa/generate-qr", { withCredentials: true })
-            .then(response => {
-                setQrUrl(response.data);
-                let regex = /[?&]secret=([^&]*)/;
-                let match = (response.data).match(regex);
-                let parametro = match ? match[1] : null;
-                setSecret(parametro);
-            })
-            .catch(err => {
-                setError('Errore nel recupero del QR Code');
-            });
-    };
+  const startSetup = () => {
+    setError('');
+    api.get('/mfa/generate-qr')
+      .then((response) => {
+        const url = response.data;
+        setSetup({ url, secret: url.match(/[?&]secret=([^&]*)/)?.[1] || '' });
+        setMfaCode('');
+      })
+      .catch(() => setError(t("Errore nel recupero del codice QR")));
+  };
 
-    const verifyMFA = () => {
-        if (mfaCode) {
-            setIsLoading(true);
-            axios.post("https://serverbarbaropersonal.pagekite.me/mfa/verify-code", { code: mfaCode }, { withCredentials: true })
-                .then(response => {
-                    if (response.data) {
-                        login(response.data);
-                        setShowModal1(false);
-                        setIsMFA(true);
-                    } else {
-                        setError('Codice non valido');
-                    }
-                    setIsLoading(false);
-                })
-                .catch(err => {
-                    setError('Errore nella verifica del codice MFA');
-                    console.error(err);
-                    setIsLoading(false);
-                });
-        } else {
-            setError('Per favore inserisci un codice MFA.');
-        }
-    };
-
-    const handleEditPassword = () => {
-        navigate('/edit-password');
-    };
-
-    const handleInsertPassword = () => {
-        navigate('/insert-password');
-    };
-
-    const handleOffMFA = () => {
-        setIsLoading(true);
-        axios.post('https://serverbarbaropersonal.pagekite.me/mfa/off', 0, { withCredentials: true })
-            .then(response => {
-                login(response.data);
-                setShowModal2(false);
-                setIsMFA(false);
-                setIsLoading(false);
-            })
-            .catch(error => {
-                console.error('Errore durante la disattivazione della MFA:', error);
-                setIsLoading(false);
-            });
-    };
-
-    const copiaInClipboard = () => {
-        if (secret) {
-            navigator.clipboard.writeText(secret).then(() => {
-                setCopied(true);
-            });
-        }
-    };
-
-    const LoadingScreen = () => {
-        return (
-            <Container className="mt-5 mb-5">
-                <h2>Sicurezza</h2>
-                <br />
-                <br />
-                <Row>
-                    <Col md={4} className="text-center">
-                        <Card>
-                            <Card.Body>
-                                <Card.Title style={{ marginTop: '15px' }}>Password</Card.Title>
-                                <br />
-                                <div className="d-flex justify-content-center align-items-center">
-                                    <Spinner animation="border" variant="primary" size="lg" />
-                                </div>
-                                <br />
-                            </Card.Body>
-                        </Card>
-                    </Col>
-                    <Col md={8} className="text-center">
-                        <Card>
-                            <Card.Body>
-                                <Card.Title style={{ marginTop: '15px' }}>Autenticazione multi-fattore</Card.Title>
-                                <br />
-                                <div className="d-flex justify-content-center align-items-center">
-                                    <Spinner animation="border" variant="primary" size="lg" />
-                                </div>
-                                <br />
-                            </Card.Body>
-                        </Card>
-                    </Col>
-                </Row>
-            </Container>
-        );
-    };
-
-    if (loading) {
-        return <LoadingScreen />;
+  const verify = (e) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(mfaCode)) {
+      setError(t("Il codice è formato da 6 cifre"));
+      return;
     }
+    setBusy(true);
+    setError('');
+    api.post('/mfa/verify-code', { code: mfaCode })
+      .then((response) => {
+        login(response.data);
+        setSetup(null);
+        setIsMFA(true);
+      })
+      .catch((err) => setError(errorMessage(err, t("Codice non valido. Riprova."))))
+      .finally(() => setBusy(false));
+  };
 
-    return (
-        <Container className="mt-5 mb-5">
-            <h2>Sicurezza</h2>
-            <br />
-            <br />
-            <Row>
-                <Col md={4} className="text-center">
-                    <Card>
-                        <Card.Body>
-                            <Card.Title style={{ marginTop: '15px' }}>Password</Card.Title>
-                            <br />
-                            {isPassword ? (
-                                <Button variant="primary" onClick={handleEditPassword}>Modifica password</Button>
-                            ) : (
-                                <Button variant="primary" onClick={handleInsertPassword}>Inserisci password</Button>
-                            )}
-                            <br />
-                            <br />
-                        </Card.Body>
-                    </Card>
-                </Col>
-                <Col md={8} className="text-center">
-                    <Card>
-                        <Card.Body>
-                            <Card.Title style={{ marginTop: '15px' }}>Autenticazione multi-fattore</Card.Title>
-                            <br />
-                            <Row>
-                                <Col sm={6} style={{ marginTop: '10px' }}>
-                                    <strong>Autenticazione con app:</strong>
-                                </Col>
-                                <Col sm={6}>
-                                    {isMFA ? 'Attivata' : 'Dissattivata'}
-                                    <img src='icons1.png' style={{ marginLeft: '15px' }} alt="Status MFA" />
-                                </Col>
-                            </Row>
-                            <br />
-                            {isMFA ? (
-                                <Button variant="primary" onClick={() => setShowModal2(true)}>Dissattiva MFA</Button>
-                            ) : (
-                                <Button variant="primary" onClick={() => {
-                                    generateQRCode();
-                                    setShowModal1(true);
-                                }}>Attiva MFA</Button>
-                            )}
-                            <br />
-                            <br />
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
+  const turnOff = () => {
+    setBusy(true);
+    api.post('/mfa/off', 0)
+      .then((response) => {
+        login(response.data);
+        setIsMFA(false);
+        setConfirmOff(false);
+      })
+      .catch((err) => setError(errorMessage(err, t("Si è verificato un errore. Riprova."))))
+      .finally(() => setBusy(false));
+  };
 
-            <Modal className="text-center" show={showModal1} onHide={() => setShowModal1(false)}>
-                <Modal.Header closeButton>
-                    <Modal.Title>Imposta Autenticazione a Due Fattori</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    {error && <Alert variant="danger">{error}</Alert>}
-                    {qrUrl ? (
-                        <div>
-                            <p>Scansiona il QR Code con la tua app di autenticazione:</p>
-                            <QRCodeCanvas value={qrUrl} size={256} />  {/* Usa QRCodeCanvas */}
-                            <InputGroup className="mt-2">
-                                <Form.Control
-                                    type="text"
-                                    value={secret}
-                                    readOnly
-                                    style={{ marginBottom: '10px' }}
-                                />
-                                {!copied ? (
-                                    <Button variant="success" onClick={copiaInClipboard} style={{ height: '38px' }}>
-                                        Copia Codice
-                                    </Button>
-                                ) : (
-                                    <Button variant="success" onClick={copiaInClipboard} style={{ height: '38px' }}>
-                                        Copiato
-                                    </Button>
-                                )
-                                }
-                            </InputGroup>
-                            <Form.Group controlId="mfaCode" style={{ marginTop: "15px", marginBottom: "15px" }}>
-                                <Form.Label>Inserisci il codice MFA</Form.Label>
-                                <Form.Control
-                                    type="text"
-                                    value={mfaCode}
-                                    onChange={(e) => setMfaCode(e.target.value)}
-                                    placeholder="Codice MFA"
-                                    style={{ textAlign: "center" }}
-                                />
-                            </Form.Group>
-                        </div>
-                    ) : (
-                        <p>Caricamento QR Code...</p>
-                    )}
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button variant="secondary" onClick={() => setShowModal1(false)}>
-                        Chiudi
-                    </Button>
-                    <Button variant="primary" onClick={verifyMFA}>
-                        {isLoading ? (
-                            <Spinner
-                                as="span"
-                                animation="border"
-                                size="sm"
-                                role="status"
-                                aria-hidden="true"
-                            />
-                        ) : (
-                            'Verifica Codice'
-                        )}
-                    </Button>
-                </Modal.Footer>
-            </Modal>
+  const copy = () => navigator.clipboard?.writeText(setup.secret).then(() => {
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  });
 
-            <Modal show={showModal2} onHide={() => setShowModal2(false)} centered>
-                <Modal.Header closeButton>
-                    <Modal.Title>Disattivazione MFA</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <p>Sei sicuro di voler disattivare l'autenticazione a due fattori?</p>
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button variant="secondary" onClick={() => setShowModal2(false)}>Annulla</Button>
-                    <Button variant="danger" onClick={handleOffMFA}>
-                        {isLoading ? (
-                            <Spinner
-                                as="span"
-                                animation="border"
-                                size="sm"
-                                role="status"
-                                aria-hidden="true"
-                            />
-                        ) : (
-                            'Disattiva MFA'
-                        )}
-                    </Button>
-                </Modal.Footer>
-            </Modal>
-        </Container>
-    );
+  return (
+    <Container className="py-5" style={{ maxWidth: 960 }}>
+      <div className="mb-4">
+        <h1 className="h3 mb-1">{t("Sicurezza")}</h1>
+        <p className="text-muted mb-0">{t("Gestisci la password e la verifica in due passaggi del tuo account.")}</p>
+      </div>
+      <Row className="g-4">
+        <Col md={6}>
+          <div className="page-card p-4 h-100">
+            <div className="d-flex align-items-center gap-3 mb-3">
+              <span className="icon-tile"><FiKey /></span>
+              <div>
+                <h2 className="h5 mb-0">{t("Password")}</h2>
+                <small className="text-muted">{hasPassword ? t("Impostata") : t("Non impostata: accedi solo con Google")}</small>
+              </div>
+            </div>
+            <p className="small text-muted">{hasPassword
+              ? t("Usa una password lunga e diversa da quelle che usi altrove.")
+              : t("Imposta una password per accedere anche con email e password e poter cambiare l'email.")}</p>
+            <Button variant="outline-primary" onClick={() => navigate(hasPassword ? '/edit-password' : '/insert-password')}>
+              {hasPassword ? t("Cambia password") : t("Imposta una password")}
+            </Button>
+          </div>
+        </Col>
+        <Col md={6}>
+          <div className="page-card p-4 h-100">
+            <div className="d-flex align-items-center gap-3 mb-3">
+              <span className="icon-tile"><FiShield /></span>
+              <div className="flex-grow-1">
+                <h2 className="h5 mb-0">{t("Verifica in due passaggi")}</h2>
+                <small className="text-muted">{t("Con un'app di autenticazione")}</small>
+              </div>
+              <Badge bg={isMFA ? 'success' : 'secondary'} pill>{isMFA ? t("Attivata") : t("Disattivata")}</Badge>
+            </div>
+            <p className="small text-muted">{t("A ogni accesso, dopo la password, ti verrà chiesto un codice generato da un'app come Google Authenticator o Microsoft Authenticator.")}</p>
+            {isMFA
+              ? <Button variant="outline-danger" onClick={() => setConfirmOff(true)}>{t("Disattiva")}</Button>
+              : <Button onClick={startSetup}><FiSmartphone className="me-2" />{t("Attiva")}</Button>}
+          </div>
+        </Col>
+      </Row>
+      <ErrorAlert error={!setup ? error : ''} onClose={() => setError('')} />
+
+      <Modal show={Boolean(setup)} onHide={() => setSetup(null)} centered>
+        <Modal.Header closeButton><Modal.Title className="h5">{t("Attiva la verifica in due passaggi")}</Modal.Title></Modal.Header>
+        <Modal.Body>
+          <ol className="small ps-3">
+            <li>{t("Inquadra il codice QR con la tua app di autenticazione, oppure copia la chiave.")}</li>
+            <li>{t("Inserisci il codice a 6 cifre che compare nell'app.")}</li>
+          </ol>
+          {setup && (
+            <>
+              <div className="text-center my-3"><span className="d-inline-block bg-white p-3 rounded-4 border"><QRCodeSVG value={setup.url} size={200} /></span></div>
+              <div className="d-flex gap-2 align-items-center bg-light rounded-3 p-2 mb-3">
+                <code className="flex-grow-1 text-break small">{setup.secret}</code>
+                <Button size="sm" variant={copied ? 'success' : 'outline-secondary'} onClick={copy} aria-label={t("Copia")}>{copied ? <FiCheck /> : <FiCopy />}</Button>
+              </div>
+            </>
+          )}
+          <Form onSubmit={verify}>
+            <Form.Control className="text-center fs-4" style={{ letterSpacing: '.4em' }} inputMode="numeric" maxLength={6} placeholder="••••••"
+              value={mfaCode} onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ''))} />
+            <ErrorAlert error={setup ? error : ''} />
+            <Button type="submit" className="w-100 mt-3" size="lg" disabled={busy}>{busy ? <Spinner size="sm" animation="border" /> : t("Verifica e attiva")}</Button>
+          </Form>
+        </Modal.Body>
+      </Modal>
+
+      <Modal show={confirmOff} onHide={() => setConfirmOff(false)} centered>
+        <Modal.Body className="p-4 text-center">
+          <div className="auth-icon mb-3" style={{ background: '#fef2f2', color: '#dc2626' }}><FiShield /></div>
+          <h2 className="h5">{t("Disattivare la verifica in due passaggi?")}</h2>
+          <p className="text-muted small">{t("Il tuo account sarà protetto solo dalla password.")}</p>
+          <div className="d-flex gap-2">
+            <Button variant="outline-secondary" className="flex-fill" onClick={() => setConfirmOff(false)}>{t("Annulla")}</Button>
+            <Button variant="danger" className="flex-fill" onClick={turnOff} disabled={busy}>{busy ? <Spinner size="sm" animation="border" /> : t("Disattiva")}</Button>
+          </div>
+        </Modal.Body>
+      </Modal>
+    </Container>
+  );
 }
 
 export default SecurityPage;

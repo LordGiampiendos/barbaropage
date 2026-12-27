@@ -1,162 +1,82 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { useAuth } from './context/AuthContext';
-import { Form, Button, Container, Row, Col, Alert, Spinner } from 'react-bootstrap';
+import React, { useState } from 'react';
+import { Form } from 'react-bootstrap';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import axios from 'axios';
-import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
+import { FiLogIn } from 'react-icons/fi';
+import { useAuth } from './context/AuthContext';
+import api, { errorMessage } from '../api';
+import GoogleButton from '../components/GoogleButton';
+import { AuthCard, Divider, ErrorAlert, Field, SubmitButton, usePageTitle } from '../components/ui';
+import { IN_APP } from '../config';
+import { t } from '../i18n';
 
 function Login() {
-    const [isLoading, setIsLoading] = useState(false);
-    const [show, setShow] = useState(true);
+  usePageTitle(t("Accedi"));
+  const navigate = useNavigate();
+  const location = useLocation();
+  const success = new URLSearchParams(location.search).get('success');
+  const SUCCESS = {
+    ok: t("Email verificata: ora puoi accedere."),
+    email: t("Email cambiata: accedi con il nuovo indirizzo."),
+    password: t("Password aggiornata: accedi di nuovo."),
+  };
+  const { login, loginT } = useAuth();
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-    useEffect(() => {
-      const userAgent = navigator.userAgent;
-      if (userAgent.includes('AppBarbaro')) {
-          setShow(false);
+  const handleResult = (promise) => promise
+    .then((response) => {
+      login(response.data);
+      navigate('/');
+    })
+    .catch((err) => {
+      if (err.response?.status === 403 && err.response.data !== 'Account temporaneamente bloccato. Riprova piu\' tardi.') {
+        // verifica in due passaggi: il server risponde "MFA" (password) oppure l'email (Google)
+        loginT(err.response.data === 'MFA' ? formik.values.email : err.response.data);
+        navigate('/OTP');
+      } else {
+        setError(errorMessage(err, t("Accesso non riuscito. Riprova.")));
       }
-    }, []);
-
-    const location = useLocation();
-    const queryParams = new URLSearchParams(location.search);
-    const success = queryParams.get('success');
-    const navigate = useNavigate();
-    const { login, loginT } = useAuth();
-    const [error, setError] = useState('');
-    const clientId = '608372132439-b6gpetv4i83u76qe3rho3u4t4dfmog24.apps.googleusercontent.com';
-    const formik = useFormik({
-        initialValues: {
-          email: '',
-          password: '',
-        },
-        validationSchema: Yup.object({
-          email: Yup.string()
-            .email('Formato email non valido')
-            .required('L\'email è obbligatoria'),
-          password: Yup.string()
-            .min(6, 'La password deve contenere almeno 6 caratteri')
-            .required('La password è obbligatoria'),
-        }),
-        onSubmit: (values) => {
-          setIsLoading(true);
-          axios.post('https://serverbarbaropersonal.pagekite.me/users/login', values, {withCredentials: true})
-            .then(response => {
-              login(response.data);
-              navigate('/');
-              setIsLoading(false);
-            })
-            .catch(error => {
-              if (error.response?.data === "MFA") {
-                loginT(values.email)
-                navigate('/OTP');
-              }
-              else {
-                console.error('Errore durante il login:', error);
-                setError(error.response?.data || 'Login failed. Please try again.');
-              }
-              setIsLoading(false);
-            });
-        },
     });
 
-    useEffect(() => {
-      if (success) {
-          setError('Email verificata');
-      }
-    }, [success]);
+  const formik = useFormik({
+    initialValues: { email: '', password: '' },
+    validationSchema: Yup.object({
+      email: Yup.string().email(t("Formato email non valido")).required(t("L'email è obbligatoria")),
+      password: Yup.string().required(t("La password è obbligatoria")),
+    }),
+    onSubmit: (values) => {
+      setIsLoading(true);
+      setError('');
+      handleResult(api.post('/users/login', values)).finally(() => setIsLoading(false));
+    },
+  });
 
-    return (
-        <Container>
-            <Row className="justify-content-center" style={{ margin: '50px' }}>
-                <Col md={6}>
-                <h2>Accedi</h2>
-                <br/>
-                <Form onSubmit={formik.handleSubmit}>
-                    <Form.Group controlId="formEmail">
-                    <Form.Label>Email</Form.Label>
-                    <Form.Control
-                        type="email"
-                        placeholder="Inserisci l'email"
-                        {...formik.getFieldProps('email')}
-                        isInvalid={formik.touched.email && formik.errors.email}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                        {formik.errors.email}
-                    </Form.Control.Feedback>
-                    </Form.Group>
-
-                    <Form.Group controlId="formPassword" style={{ marginTop: '10px' }}>
-                    <Form.Label>Password</Form.Label>
-                    <Form.Control
-                        type="password"
-                        placeholder="Inserisci la password"
-                        {...formik.getFieldProps('password')}
-                        isInvalid={formik.touched.password && formik.errors.password}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                        {formik.errors.password}
-                    </Form.Control.Feedback>
-                    </Form.Group>
-                    <div className="text-center mt-3">
-                      <Link to="/recovery-password">Recupera password</Link>
-                    </div>
-                    
-                    <br/>
-                    <Button variant="primary" type="submit" style={{ marginTop: '20px' }}>
-                      {isLoading ? (
-                          <Spinner
-                            as="span"
-                            animation="border"
-                            size="sm"
-                            role="status"
-                            aria-hidden="true"
-                          />
-                      ) : (
-                        'Accedi'
-                      )}
-                    </Button>
-                </Form>
-
-                <br/>
-                {error && <Alert variant="danger">{error}</Alert>}
-                </Col>
-                {show && (
-                  <>
-                    <div className="d-flex justify-content-center" style={{ marginTop: '20px' }}>
-                      <GoogleOAuthProvider clientId={clientId}>
-                        <GoogleLogin
-                          onSuccess={(values) => 
-                            axios.post('https://serverbarbaropersonal.pagekite.me/users/google-login',  JSON.stringify({ tokenId: values.credential }), {
-                              headers: {
-                                'Content-Type': 'application/json',
-                              },  
-                              withCredentials: true
-                            })
-                            .then(response => {
-                              login(response.data);
-                              navigate('/');
-                            })
-                            .catch(error => {
-                              if(error.response.status === 403) {
-                                loginT(error.response?.data)
-                                navigate('/OTP');
-                              }
-                              else {
-                                console.error('Errore durante il login:', error);
-                                setError(error.response?.data || 'Login failed. Please try again.');
-                              }
-                            })
-                          }
-                          onError={() => console.log("Errore durante l'accesso")}
-                        />
-                      </GoogleOAuthProvider>
-                    </div>
-                  </>
-                )}    
-              </Row>
-        </Container>
-    );
+  return (
+    <AuthCard icon={<FiLogIn />} title={t("Bentornato")} subtitle={t("Accedi al tuo account")} width={5}>
+      {SUCCESS[success] && <ErrorAlert variant="success" error={SUCCESS[success]} />}
+      <Form noValidate onSubmit={formik.handleSubmit} className="mt-3">
+        <Field formik={formik} name="email" type="email" label={t("Email")} placeholder={t("nome@esempio.it")} autoComplete="email" />
+        <Field formik={formik} name="password" type="password" label={t("Password")} autoComplete="current-password" />
+        <div className="text-end mb-3">
+          <Link to="/recovery-password" className="small">{t("Password dimenticata?")}</Link>
+        </div>
+        <SubmitButton loading={isLoading}>{t("Accedi")}</SubmitButton>
+      </Form>
+      <ErrorAlert error={error} />
+      {!IN_APP && (
+        <>
+          <Divider>{t("oppure")}</Divider>
+          <GoogleButton text="signin_with" onError={setError}
+            onCredential={(tokenId) => { setError(''); handleResult(api.post('/users/google-login', { tokenId })); }} />
+        </>
+      )}
+      <p className="text-center text-muted mt-4 mb-0">
+        {t("Non hai un account?")} <Link to="/registration">{t("Registrati")}</Link>
+      </p>
+    </AuthCard>
+  );
 }
 
 export default Login;

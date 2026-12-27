@@ -1,80 +1,46 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Form, Button, Container, Row, Col, Alert, Spinner } from 'react-bootstrap';
+import { Form } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import axios from 'axios';
+import { FiKey } from 'react-icons/fi';
+import api, { errorMessage } from '../api';
+import { AuthCard, ErrorAlert, Field, SubmitButton, usePageTitle } from '../components/ui';
+import { t } from '../i18n';
 
 function RecoveryPassword() {
-    const navigate = useNavigate();
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState('');
-    const formik = useFormik({
-        initialValues: {
-            email: '',
-        },
-        validationSchema: Yup.object({
-            email: Yup.string()
-                .email('Formato email non valido')
-                .required('L\'email è obbligatoria')
-        }),
-        onSubmit: (values) => {
-            setIsLoading(true);
-            axios.post('https://serverbarbaropersonal.pagekite.me/users/recovery-password', values, {withCredentials: true})
-            .then(response => {
-                navigate('/login');
-                setIsLoading(false);
-            })
-            .catch(error => {
-                console.error('Errore durante il recupero:', error);
-                setError(error.response?.data || 'An error occurred. Please try again.');
-                setIsLoading(false);
-            });
-        },
-    });
+  usePageTitle(t("Recupera la password"));
+  const [error, setError] = useState('');
+  const [sent, setSent] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-    return (
-        <Container>
-            <Row className="justify-content-center" style={{ margin: '50px' }}>
-                <Col md={6}>
-                <h2>Recupera Password</h2>
-                <br/>
-                <Form onSubmit={formik.handleSubmit}>
-                    <Form.Group controlId="formEmail">
-                    <Form.Label>Email</Form.Label>
-                    <Form.Control
-                        type="email"
-                        placeholder="Inserisci l'email"
-                        {...formik.getFieldProps('email')}
-                        isInvalid={formik.touched.email && formik.errors.email}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                        {formik.errors.email}
-                    </Form.Control.Feedback>
-                    </Form.Group>
-                    
-                    <br/>
-                    <Button variant="primary" type="submit" style={{ marginTop: '20px' }}>
-                        {isLoading ? (
-                            <Spinner
-                            as="span"
-                            animation="border"
-                            size="sm"
-                            role="status"
-                            aria-hidden="true"
-                            />
-                        ) : (
-                            'Invia Email'
-                        )}
-                    </Button>
-                </Form>
+  const formik = useFormik({
+    initialValues: { email: '' },
+    validationSchema: Yup.object({
+      email: Yup.string().email(t("Formato email non valido")).required(t("L'email è obbligatoria")),
+    }),
+    onSubmit: (values) => {
+      setIsLoading(true);
+      setError('');
+      api.post('/users/recovery-password', values)
+        .then((response) => setSent(response.data))
+        .catch((err) => setError(errorMessage(err, t("Si è verificato un errore. Riprova."))))
+        .finally(() => setIsLoading(false));
+    },
+  });
 
-                <br/>
-                {error && <Alert variant="danger">{error}</Alert>}
-                </Col>
-            </Row>
-        </Container>
-    );
+  return (
+    <AuthCard icon={<FiKey />} title={t("Password dimenticata?")} subtitle={t("Inserisci la tua email: ti invieremo un link per sceglierne una nuova.")} width={5}>
+      {sent ? <ErrorAlert variant="success" error={sent} /> : (
+        <Form noValidate onSubmit={formik.handleSubmit}>
+          <Field formik={formik} name="email" type="email" label={t("Email")} autoComplete="email" />
+          <SubmitButton loading={isLoading}>{t("Invia il link")}</SubmitButton>
+        </Form>
+      )}
+      <ErrorAlert error={error} />
+      <p className="text-center mt-4 mb-0"><Link to="/login">{t("Torna all'accesso")}</Link></p>
+    </AuthCard>
+  );
 }
 
 export default RecoveryPassword;

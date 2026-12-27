@@ -1,146 +1,66 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Navbar, Container, Image, Dropdown } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { FiLogIn, FiLogOut, FiShield, FiUser, FiUserPlus } from 'react-icons/fi';
 import { useAuth } from '../pages/context/AuthContext';
+import LanguageSelector from './LanguageSelector';
+import { initials } from './ui';
+import { t } from '../i18n';
+
+const SECTIONS = [
+  ['chi-sono', 'Chi sono'],
+  ['esperienze', 'Esperienze'],
+  ['formazione', 'Formazione'],
+  ['competenze', 'Competenze'],
+  ['progetti', 'Progetti'],
+  ['contatti', 'Contatti'],
+];
 
 function NavBar() {
-    const { user } = useAuth();
-    const [dropdownOpen, setDropdownOpen] = useState(false);
-    const [menuPosition, setMenuPosition] = useState({});
-    const iconRef = useRef(null);
-    const [show, setShow] = useState(true);
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  const avatar = user?.image
+    ? <img src={user.image} alt="" className="nav-avatar" referrerPolicy="no-referrer" />
+    : <span className="nav-initials">{initials(user)}</span>;
 
-    useEffect(() => {
-        const userAgent = navigator.userAgent;
-        if (userAgent.includes('AppBarbaro')) {
-            setShow(false);
-        }
-    }, []);
-
-    const handleMenuItemClick = () => {
-        setDropdownOpen(false);
-    };
-
-    const setDropdownMenuPosition = () => {
-        if (iconRef.current) {
-            const rect = iconRef.current.getBoundingClientRect();
-            setMenuPosition({
-                top: rect.bottom,
-                left: rect.right - rect.width
-            });
-        }
-    };
-
-    const onDropdownToggle = () => {
-        setDropdownOpen(!dropdownOpen);
-        if (!dropdownOpen) {
-            setDropdownMenuPosition();
-        }
-    };
-
-    return (
-        <>
-            <Navbar className="navbar-overlay">
-                <Container>
-                    {show && (
-                        <>
-                            {user ? (
-                                <div className="d-flex align-items-center ms-auto mx-5 my-3">
-                                    {user.image ? (
-                                        <div ref={iconRef} onClick={onDropdownToggle}>
-                                            <Image
-                                                src={user.image}
-                                                roundedCircle
-                                                style={{ width: '40px', height: '40px', objectFit: 'cover', cursor: 'pointer' }}
-                                            />
-                                        </div>
-                                    ) : (
-                                        <div
-                                            ref={iconRef}
-                                            style={{
-                                                width: '40px',
-                                                height: '40px',
-                                                borderRadius: '50%',
-                                                border: '2px solid #ccc',
-                                                display: 'flex',
-                                                justifyContent: 'center',
-                                                alignItems: 'center',
-                                                backgroundColor: '#f8f9fa',
-                                                cursor: 'pointer'
-                                            }}
-                                            onClick={onDropdownToggle}
-                                        >
-                                            <span style={{ fontSize: 'small', color: '#ccc' }}>+</span>
-                                        </div>
-                                    )}
-                                    {dropdownOpen && (
-                                        <div
-                                            style={{
-                                                position: 'absolute',
-                                                top: menuPosition.top + 5,
-                                                left: menuPosition.left + 40,
-                                                zIndex: 1000,
-                                                backgroundColor: '#fff',
-                                                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)',
-                                                borderRadius: '5px',
-                                                width: 'auto',
-                                            }}
-                                        >
-                                            <Dropdown.Menu className='tr' show align="end">
-                                                <Dropdown.Item as={Link} to="/" onClick={handleMenuItemClick}>Home</Dropdown.Item>
-                                                <Dropdown.Item as={Link} to="/profile" onClick={handleMenuItemClick}>Profilo</Dropdown.Item>
-                                                <Dropdown.Item as={Link} to="/logout" onClick={handleMenuItemClick}>Disconnettiti</Dropdown.Item>
-                                            </Dropdown.Menu>
-                                        </div>
-                                    )}
-                                </div>
-                            ) : (
-                                <div className="d-flex align-items-center ms-auto mx-5 my-3">
-                                    <div
-                                        ref={iconRef}
-                                        style={{
-                                            width: '40px',
-                                            height: '40px',
-                                            borderRadius: '50%',
-                                            border: '2px solid #ccc',
-                                            display: 'flex',
-                                            justifyContent: 'center',
-                                            alignItems: 'center',
-                                            backgroundColor: '#f8f9fa',
-                                            cursor: 'pointer'
-                                        }}
-                                        onClick={onDropdownToggle}
-                                    >
-                                        <span style={{ fontSize: 'small', color: '#ccc' }}>+</span>
-                                    </div>
-                                    {dropdownOpen && (
-                                        <div
-                                            style={{
-                                                position: 'absolute',
-                                                top: menuPosition.top + 5,
-                                                left: menuPosition.left + 40,
-                                                zIndex: 1000,
-                                                backgroundColor: '#fff',
-                                                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)',
-                                                borderRadius: '5px',
-                                                width: 'auto',
-                                            }}
-                                        >
-                                            <Dropdown.Menu className='tr' show align="end">
-                                                <Dropdown.Item as={Link} to="/" onClick={handleMenuItemClick}>Home</Dropdown.Item>
-                                                <Dropdown.Item as={Link} to="/login" onClick={handleMenuItemClick}>Accedi</Dropdown.Item>
-                                                <Dropdown.Item as={Link} to="/registration" onClick={handleMenuItemClick}>Registrati</Dropdown.Item>
-                                            </Dropdown.Menu>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                        </>
-                    )}
-                </Container>
-            </Navbar>
-        </>
-    );
+  return (
+    <Navbar expand="lg" sticky="top" variant="dark" className="navbar-bp py-2" expanded={open} onToggle={setOpen}>
+      <Container>
+        <Navbar.Brand as={Link} to="/" onClick={close}>
+          <span className="brand-mark">GB</span> Giampiero Barbaro
+        </Navbar.Brand>
+        <Navbar.Toggle aria-controls="main-nav" />
+        <Navbar.Collapse id="main-nav">
+          <Nav className="me-auto ms-lg-3">
+            {SECTIONS.map(([id, label]) => (
+              <Nav.Link key={id} href={pathname === '/' ? `#${id}` : `/#${id}`} onClick={close}>{t(label)}</Nav.Link>
+            ))}
+          </Nav>
+          <Nav className="align-items-lg-center gap-lg-1">
+            <LanguageSelector />
+            {user ? (
+              <NavDropdown align="end" className="no-caret" id="user-menu"
+                title={<span className="d-inline-flex align-items-center gap-2">{avatar}<span className="d-lg-none">{user.firstName}</span></span>}>
+                <NavDropdown.Header>{user.firstName} {user.lastName}<br /><small className="text-muted">{user.email}</small></NavDropdown.Header>
+                <NavDropdown.Divider />
+                <NavDropdown.Item as={Link} to="/profile" onClick={close}><FiUser className="me-2" />{t("Profilo")}</NavDropdown.Item>
+                <NavDropdown.Item as={Link} to="/edit-security" onClick={close}><FiShield className="me-2" />{t("Sicurezza")}</NavDropdown.Item>
+                <NavDropdown.Divider />
+                <NavDropdown.Item as={Link} to="/logout" onClick={close} className="text-danger"><FiLogOut className="me-2" />{t("Esci")}</NavDropdown.Item>
+              </NavDropdown>
+            ) : (
+              <>
+                <Nav.Link as={NavLink} to="/login" onClick={close}><FiLogIn className="me-1" />{t("Accedi")}</Nav.Link>
+                <Nav.Link as={NavLink} to="/registration" onClick={close} className="btn btn-primary text-white px-3 ms-lg-2"><FiUserPlus className="me-1" />{t("Registrati")}</Nav.Link>
+              </>
+            )}
+          </Nav>
+        </Navbar.Collapse>
+      </Container>
+    </Navbar>
+  );
 }
 
 export default NavBar;

@@ -1,120 +1,54 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { Form } from 'react-bootstrap';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Formik, Form, Field, ErrorMessage } from 'formik';
+import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import axios from 'axios';
-import { Button, Form as BootstrapForm, Container, Row, Col, Alert, Spinner } from 'react-bootstrap';
+import { FiKey } from 'react-icons/fi';
+import api, { errorMessage } from '../api';
+import { AuthCard, ErrorAlert, Field, SubmitButton, usePageTitle } from '../components/ui';
+import { passwordRules } from './passwordRules';
+import { t } from '../i18n';
 
-const validationSchema = Yup.object({
-    newPassword: Yup.string()
-        .required('La password è obbligatoria')
-        .min(6, 'La password deve contenere almeno 8 caratteri'),
-    confirmPassword: Yup.string()
-        .required('La conferma della password è obbligatoria')
-        .oneOf([Yup.ref('newPassword'), null], 'Le password non corrispondono')
-});
+function ResetPassword() {
+  usePageTitle(t("Nuova password"));
+  const navigate = useNavigate();
+  const location = useLocation();
+  const token = new URLSearchParams(location.search).get('token');
+  const [error, setError] = useState(token ? '' : t("Link mancante o non valido"));
+  const [done, setDone] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-const ResetPassword = () => {
-    const [error, setError] = useState('');
-    const [success, setSuccess] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
-    const location = useLocation();
-    const navigate = useNavigate();
+  const formik = useFormik({
+    initialValues: { newPassword: '', confirmPassword: '' },
+    validationSchema: Yup.object(passwordRules('newPassword')),
+    onSubmit: (values) => {
+      setIsLoading(true);
+      setError('');
+      const formData = new FormData();
+      formData.append('token', token);
+      formData.append('newPassword', values.newPassword);
+      api.post('/users/reset-password', formData)
+        .then((response) => {
+          setDone(response.data);
+          setTimeout(() => navigate('/login'), 2000);
+        })
+        .catch((err) => setError(errorMessage(err, t("Errore nel recupero della password. Riprova."))))
+        .finally(() => setIsLoading(false));
+    },
+  });
 
-    const queryParams = new URLSearchParams(location.search);
-    const token = queryParams.get('token');
-
-    useEffect(() => {
-        if (!token) {
-            setError('Token mancante o non valido');
-        }
-    }, [token]);
-
-    const handleSubmit = async (values) => {
-        const formData = new FormData();
-        formData.append("token", token);
-        formData.append("newPassword", values.newPassword);
-        try {
-            setIsLoading(true);
-            const response = await axios.post('https://serverbarbaropersonal.pagekite.me/users/reset-password', formData);
-            setSuccess(response.data);
-            setTimeout(() => { navigate("/login"); }, 2000);
-            setIsLoading(false);
-        }
-        catch (err) {
-            setError('Errore nel recupero della password. Prova di nuovo.');
-            setIsLoading(false);
-        }
-    };
-
-    return (
-        <Container className="mt-5">
-            <Row>
-                <Col md={6} className="offset-md-3">
-                    <h2>Resetta la tua password</h2>
-                    {error && <Alert variant="danger">{error}</Alert>}
-                    {success && <Alert variant="success">{success}</Alert>}
-
-                    <br />
-                    <Formik
-                        initialValues={{
-                            newPassword: '',
-                            confirmPassword: ''
-                        }}
-                        validationSchema={validationSchema}
-                        onSubmit={handleSubmit}
-                    >
-                        {({ isSubmitting }) => (
-                            <Form>
-                                <BootstrapForm.Group controlId="newPassword">
-                                    <BootstrapForm.Label>Nuova password</BootstrapForm.Label>
-                                    <Field
-                                        type="password"
-                                        className="form-control"
-                                        id="newPassword"
-                                        name="newPassword"
-                                        placeholder="Inserisci la nuova password"
-                                    />
-                                    <ErrorMessage name="newPassword" component="div" className="text-danger" />
-                                </BootstrapForm.Group>
-
-                                <br />
-                                <BootstrapForm.Group controlId="confirmPassword">
-                                    <BootstrapForm.Label>Conferma password</BootstrapForm.Label>
-                                    <Field
-                                        type="password"
-                                        className="form-control"
-                                        id="confirmPassword"
-                                        name="confirmPassword"
-                                        placeholder="Conferma la nuova password"
-                                    />
-                                    <ErrorMessage name="confirmPassword" component="div" className="text-danger" />
-                                </BootstrapForm.Group>
-
-                                <br />
-                                <br />
-                                <Button variant="primary" type="submit">
-                                    {isLoading ? (
-                                        <Spinner
-                                            as="span"
-                                            animation="border"
-                                            size="sm"
-                                            role="status"
-                                            aria-hidden="true"
-                                        />
-                                    ) : (
-                                        'Resetta la password'
-                                    )}
-                                </Button>
-                            </Form>
-                        )}
-                    </Formik>
-                </Col>
-            </Row>
-            <br />
-            <br />
-        </Container>
-    );
-};
+  return (
+    <AuthCard icon={<FiKey />} title={t("Scegli una nuova password")} subtitle={t("Almeno 8 caratteri, con lettere e numeri.")} width={5}>
+      {done ? <ErrorAlert variant="success" error={done} /> : (
+        <Form noValidate onSubmit={formik.handleSubmit}>
+          <Field formik={formik} name="newPassword" type="password" label={t("Nuova password")} autoComplete="new-password" />
+          <Field formik={formik} name="confirmPassword" type="password" label={t("Conferma la password")} autoComplete="new-password" />
+          <SubmitButton loading={isLoading} disabled={!token}>{t("Salva la password")}</SubmitButton>
+        </Form>
+      )}
+      <ErrorAlert error={error} />
+    </AuthCard>
+  );
+}
 
 export default ResetPassword;

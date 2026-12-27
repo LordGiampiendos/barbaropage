@@ -1,30 +1,29 @@
 import React, { useEffect } from 'react';
+import { Button } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import { Button, Container, Row, Col, Alert } from 'react-bootstrap';
+import { FiLogOut } from 'react-icons/fi';
 import { useAuth } from './context/AuthContext';
+import { AuthCard, usePageTitle } from '../components/ui';
+import { t } from '../i18n';
 
-const LogoutPage = () => {
+function LogoutPage() {
+  usePageTitle(t("Disconnessione"));
   const navigate = useNavigate();
   const { logout } = useAuth();
 
   useEffect(() => {
     logout();
-    navigate('/login');
-  }, [logout, navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <Container className="text-center" style={{ height: '50vh' }} >
-      <Row className="justify-content-center align-items-center" style={{ minHeight: '50vh' }} >
-        <Col md={6}>
-          <Alert variant="info">
-            <Alert.Heading>Logout in corso...</Alert.Heading>
-            <p>Ti stiamo disconnettendo dal sistema. Attendere un momento...</p>
-          </Alert>
-          <Button variant="primary" onClick={() => navigate('/login')} style={{ marginTop: '10px' }} >Vai alla pagina di login</Button>
-        </Col>
-      </Row>
-    </Container>
+    <AuthCard icon={<FiLogOut />} title={t("Sei uscito dal tuo account")} subtitle={t("A presto!")} width={5}>
+      <div className="d-grid gap-2">
+        <Button size="lg" onClick={() => navigate('/login')}>{t("Accedi di nuovo")}</Button>
+        <Button variant="outline-secondary" onClick={() => navigate('/')}>{t("Torna alla home")}</Button>
+      </div>
+    </AuthCard>
   );
-};
+}
 
 export default LogoutPage;

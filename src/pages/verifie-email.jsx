@@ -1,46 +1,40 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Button } from 'react-bootstrap';
 import { useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { Container, Row, Col, Alert } from 'react-bootstrap';
+import { FiMail } from 'react-icons/fi';
+import api, { errorMessage } from '../api';
+import { AuthCard, ErrorAlert, Loading, usePageTitle } from '../components/ui';
+import { t } from '../i18n';
 
-const VerifieEmailPage = () => {
-    const [error, setError] = useState('');
-    const location = useLocation();
-    const navigate = useNavigate();
+function VerifieEmailPage() {
+  usePageTitle(t("Verifica email"));
+  const [error, setError] = useState('');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const token = new URLSearchParams(location.search).get('token');
 
-    const queryParams = new URLSearchParams(location.search);
-    const token = queryParams.get('token');
+  useEffect(() => {
+    if (!token) {
+      setError(t("Link mancante o non valido"));
+      return;
+    }
+    const formData = new FormData();
+    formData.append('token', token);
+    api.post('/users/verifie-email', formData)
+      .then(() => navigate('/login?success=ok'))
+      .catch((err) => setError(errorMessage(err, t("Si è verificato un errore. Riprova."))));
+  }, [token, navigate]);
 
-    useEffect(() => {
-        if (!token) {
-            setError('Token mancante o non valido');
-        }
-        else {
-            const formData = new FormData();
-            formData.append("token", token);
-            axios.post('https://serverbarbaropersonal.pagekite.me/users/verifie-email', formData)
-            .then(response => {
-                navigate("/login?success=ok");
-            })
-            .catch(error => {
-                setError(error.response?.data || 'An error occurred. Please try again.');
-            });
-        }
-    }, [token, navigate]);
-
-    return (
-        <Container className="mt-5">
-        <Row>
-            <Col md={6} className="offset-md-3">
-            <h2>Stiamo verificando la tua email</h2>
-            <br/>
-            {error && <Alert variant="danger">{error}</Alert>}
-            </Col>
-        </Row>
-        <br/>
-        <br/>
-        </Container>
-    );
-};
+  return (
+    <AuthCard icon={<FiMail />} title={t("Verifica email")} width={5}>
+      {error ? (
+        <>
+          <ErrorAlert error={error} />
+          <div className="text-center mt-3"><Button onClick={() => navigate('/login')}>{t("Vai all'accesso")}</Button></div>
+        </>
+      ) : <Loading />}
+    </AuthCard>
+  );
+}
 
 export default VerifieEmailPage;
