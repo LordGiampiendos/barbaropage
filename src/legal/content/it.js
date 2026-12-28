@@ -116,7 +116,16 @@ export const PRIVACY = {
   minori: [
     'Il sito non è rivolto a minori di 14 anni. Se ritieni che un minore ci abbia fornito dati, scrivimi e li cancellerò.',
   ],
-  extra: [],
+  extra: [
+    {
+        titolo: "Assistente virtuale",
+        testo: [
+            "Sul sito e nell'app puoi fare domande a un assistente virtuale su Giampiero Barbaro e sui suoi progetti. Le risposte sono generate automaticamente da un modello di intelligenza artificiale che gira sul server del titolare: le domande non vengono inviate a fornitori esterni.",
+            "Le domande e le risposte servono solo a rispondere in quel momento (art. 6.1.b) e non vengono salvate: restano nella pagina finché non la chiudi. Per evitare abusi l'indirizzo IP viene tenuto in memoria per circa 10 minuti, solo per contare le domande (legittimo interesse, art. 6.1.f).",
+            "Le risposte possono contenere errori e non sostituiscono un contatto diretto. Non inserire nella chat dati personali tuoi o di altre persone."
+        ]
+    },
+  ],
   dpo: 'Non è stato nominato un Responsabile della protezione dei dati (DPO), perché non obbligatorio.',
 };
 

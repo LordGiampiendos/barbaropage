@@ -116,7 +116,16 @@ export const PRIVACY = {
   minori: [
     'The site is not intended for children under 14. If you believe a minor has given us data, write to me and I will delete it.',
   ],
-  extra: [],
+  extra: [
+    {
+        titolo: "Virtual assistant",
+        testo: [
+            "On the website and in the app you can ask a virtual assistant about Giampiero Barbaro and his projects. Answers are generated automatically by an artificial intelligence model running on the controller's own server: questions are not sent to external providers.",
+            "Questions and answers are only used to reply at that moment (art. 6.1.b) and are not stored: they stay on the page until you close it. To prevent abuse, the IP address is kept in memory for about 10 minutes, only to count questions (legitimate interest, art. 6.1.f).",
+            "Answers may contain mistakes and do not replace direct contact. Do not enter personal data about yourself or other people in the chat."
+        ]
+    },
+  ],
   dpo: 'No Data Protection Officer (DPO) has been appointed, as it is not mandatory.',
 };
 

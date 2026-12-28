@@ -18,6 +18,7 @@ import InsertPassword from './pages/insert-password';
 import Registration from './pages/registration';
 import PageNotFound from './components/error';
 import CookieConsent from './legal/CookieConsent';
+import ChatBot from './components/ChatBot';
 import { CookiePolicy, PrivacyPolicy } from './legal/LegalPages';
 import { useAuth } from './pages/context/AuthContext';
 import api from './api';
@@ -79,6 +80,7 @@ function App() {
         </Routes>
       </main>
       <CookieConsent />
+      <ChatBot />
       <Footer />
     </div>
   );
