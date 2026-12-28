@@ -6,12 +6,14 @@ import es from './locales/es.json';
 import fr from './locales/fr.json';
 import ru from './locales/ru.json';
 import zh from './locales/zh.json';
+import de from './locales/de.json';
 
 export const LANGUAGES = [
   { code: 'it', label: 'Italiano', locale: 'it-IT' },
   { code: 'en', label: 'English', locale: 'en-GB' },
   { code: 'es', label: 'Español', locale: 'es-ES' },
   { code: 'fr', label: 'Français', locale: 'fr-FR' },
+  { code: 'de', label: 'Deutsch', locale: 'de-DE' },
   { code: 'ru', label: 'Русский', locale: 'ru-RU' },
   { code: 'zh', label: '中文', locale: 'zh-CN' },
 ];
@@ -41,7 +43,7 @@ function detect() {
 i18next.init({
   lng: detect(),
   fallbackLng: SOURCE,
-  resources: { it: { translation: {} }, en: { translation: en }, es: { translation: es }, fr: { translation: fr }, ru: { translation: ru }, zh: { translation: zh } },
+  resources: { it: { translation: {} }, en: { translation: en }, es: { translation: es }, fr: { translation: fr }, ru: { translation: ru }, zh: { translation: zh }, de: { translation: de } },
   keySeparator: false,
   nsSeparator: false,
   interpolation: { escapeValue: false },

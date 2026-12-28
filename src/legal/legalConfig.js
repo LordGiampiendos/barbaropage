@@ -40,6 +40,7 @@ export const OTHER_LANGUAGE_NOTE = {
   fr: { text: 'Ce document est disponible en italien (version faisant foi) et en anglais.', it: 'Lire en italien', en: 'Lire en anglais' },
   ru: { text: 'Этот документ доступен на итальянском (действующая версия) и английском языках.', it: 'Читать на итальянском', en: 'Читать на английском' },
   zh: { text: '本文件提供意大利语(有效版本)和英语版本。', it: '阅读意大利语版', en: '阅读英语版' },
+  de: { text: 'Dieses Dokument ist auf Italienisch (maßgebliche Fassung) und Englisch verfügbar.', it: 'Auf Italienisch lesen', en: 'Auf Englisch lesen' },
 };
 
 // Avviso e preferenze cookie: in italiano per chi usa l'italiano, in inglese per tutte le altre lingue.

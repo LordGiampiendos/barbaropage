@@ -26,7 +26,7 @@ function NavBar() {
     : <span className="nav-initials">{initials(user)}</span>;
 
   return (
-    <Navbar expand="lg" sticky="top" variant="dark" className="navbar-bp py-2" expanded={open} onToggle={setOpen}>
+    <Navbar expand="xl" sticky="top" variant="dark" className="navbar-bp py-2" expanded={open} onToggle={setOpen}>
       <Container>
         <Navbar.Brand as={Link} to="/" onClick={close}>
           <span className="brand-mark">GB</span> Giampiero Barbaro
